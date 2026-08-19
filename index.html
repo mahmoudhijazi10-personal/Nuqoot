@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>دفتر النقوط</title>
+<meta name="theme-color" content="#7A2E38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دفتر النقوط">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap');
+
+:root{
+  --paper:#FBF3E7;
+  --ink:#2B1B14;
+  --ink-soft:#6B584C;
+  --wine:#7A2E38;
+  --wine-dark:#5A2029;
+  --gold:#B9862F;
+  --gold-light:#E7CE9C;
+  --sage:#5E7A4C;
+  --sage-bg:#E7EEDE;
+  --danger:#A8412E;
+  --card:#FFFDF9;
+  --line:#E3D5C0;
+}
+
+*{box-sizing:border-box;}
+
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--paper);
+  font-family:'Cairo',sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.nq-app{
+  direction:rtl;
+  color:var(--ink);
+  padding:1.5rem 1.25rem calc(2.5rem + env(safe-area-inset-bottom));
+  max-width:640px;
+  margin:0 auto;
+  min-height:100vh;
+}
+
+.nq-title{font-family:'Amiri',serif;font-weight:700;font-size:26px;color:var(--wine-dark);margin:0;}
+.nq-sub{font-size:13px;color:var(--ink-soft);margin:2px 0 0;}
+input,select,button{font-family:'Cairo',sans-serif;}
+input{font-size:16px;} /* prevents iOS auto-zoom on focus */
+</style>
+</head>
+<body>
+
+<div class="nq-app">
+
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem;">
+    <div>
+      <p class="nq-title">دفتر النقوط</p>
+      <p class="nq-sub">محمود ورنا</p>
+    </div>
+    <div style="width:66px;height:66px;border-radius:50%;background:var(--wine);color:var(--gold-light);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:2px solid var(--gold);">
+      <span style="font-size:9px;opacity:0.85;">المجموع</span>
+      <span id="nq-total" style="font-size:14px;font-weight:700;">0</span>
+    </div>
+  </div>
+
+  <div id="nq-status-banner" style="background:var(--sage-bg);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink-soft);margin-bottom:1.25rem;line-height:1.6;">
+    جاري تحميل الجدول...
+    <a href="#" id="nq-open-sheet" style="color:var(--wine-dark);font-weight:600;">فتح الجدول ↗</a>
+  </div>
+
+  <p id="nq-save-error" style="display:none;font-size:12.5px;color:var(--danger);background:#F5E1DD;border-radius:8px;padding:8px 12px;margin:0 0 1rem;"></p>
+
+  <form id="nq-form" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.5rem;">
+    <p style="font-size:14px;font-weight:600;color:var(--wine-dark);margin:0 0 12px;">تسجيل نقوط جديدة</p>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label style="font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;">صاحب المناسبة</label>
+        <input type="text" id="nq-host" required placeholder="مثال: احمد باسم خطيب" style="width:100%;height:42px;border-radius:8px;border:1px solid var(--line);padding:0 10px;background:#fff;color:var(--ink);" list="nq-host-list">
+        <datalist id="nq-host-list"></datalist>
+      </div>
+
+      <div>
+        <label style="font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;">المناسبة</label>
+        <input type="text" id="nq-occasion" required placeholder="مثال: عرس، سهرة عروس، خطبة" style="width:100%;height:42px;border-radius:8px;border:1px solid var(--line);padding:0 10px;background:#fff;color:var(--ink);" list="nq-occasion-list">
+        <datalist id="nq-occasion-list"></datalist>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <div style="flex:1;">
+          <label style="font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;">المبلغ</label>
+          <input type="number" id="nq-amount" required placeholder="0" min="0" step="10" style="width:100%;height:42px;border-radius:8px;border:1px solid var(--line);padding:0 10px;background:#fff;color:var(--ink);">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;">تاريخ المناسبة</label>
+          <input type="date" id="nq-date" required style="width:100%;height:42px;border-radius:8px;border:1px solid var(--line);padding:0 10px;background:#fff;color:var(--ink);">
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:12px;color:var(--ink-soft);display:block;margin-bottom:6px;">الحضور</label>
+        <div style="display:flex;gap:14px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:15px;"><input type="checkbox" id="nq-att-mahmoud" checked> محمود</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:15px;"><input type="checkbox" id="nq-att-rana" checked> رنا</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:15px;"><input type="checkbox" id="nq-att-lara"> لارا</label>
+        </div>
+      </div>
+
+      <p id="nq-form-error" style="display:none;font-size:13px;color:var(--danger);margin:0;"></p>
+
+      <button type="submit" style="height:44px;border-radius:8px;background:var(--wine);color:var(--gold-light);border:none;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px;">
+        إضافة إلى الدفتر
+      </button>
+    </div>
+  </form>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <p style="font-size:14px;font-weight:600;color:var(--wine-dark);margin:0;">السجل <span id="nq-count" style="color:var(--ink-soft);font-weight:400;"></span></p>
+    <button id="nq-refresh-btn" type="button" style="background:none;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> تحديث
+    </button>
+  </div>
+
+  <div id="nq-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+  <p id="nq-empty" style="display:none;text-align:center;color:var(--ink-soft);font-size:13px;padding:2rem 0;">لا توجد نقوط مسجلة بعد. أضف أول واحدة في الأعلى.</p>
+
+</div>
+
+<script>
+(function(){
+  var SHEET_URL = "https://docs.google.com/spreadsheets/d/1lPHVjExE5Rp-mMvBoWUss1iLNuBAejACvvgeT2uVLTM/edit?gid=0#gid=0";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw3t_yg-WicwFZd23KVUuj4vH7j95sPz80Cw7UtfYu83rqUZR05EM1XJYJMsucvfbAWuQ/exec";
+  var LOCAL_CACHE_KEY = "nuqoot_cache_v1";
+
+  var NAMES = {mahmoud:"محمود", rana:"رنا", lara:"لارا"};
+  var NAME_ORDER = ["mahmoud","rana","lara"];
+
+  var entries = [];
+
+  var listEl = document.getElementById("nq-list");
+  var emptyEl = document.getElementById("nq-empty");
+  var totalEl = document.getElementById("nq-total");
+  var countEl = document.getElementById("nq-count");
+  var hostListEl = document.getElementById("nq-host-list");
+  var occListEl = document.getElementById("nq-occasion-list");
+  var errorEl = document.getElementById("nq-form-error");
+  var statusBanner = document.getElementById("nq-status-banner");
+  var saveErrorEl = document.getElementById("nq-save-error");
+
+  document.getElementById("nq-open-sheet").addEventListener("click", function(ev){
+    ev.preventDefault();
+    window.open(SHEET_URL, "_blank");
+  });
+
+  function attendeesToText(codes){
+    var names = codes.map(function(c){ return NAMES[c]; });
+    if(names.length === 0) return "";
+    if(names.length === 1) return names[0];
+    return names.slice(0, -1).join(" ") + " و" + names[names.length - 1];
+  }
+
+  function textToAttendees(text){
+    var codes = [];
+    NAME_ORDER.forEach(function(code){
+      if((text || "").indexOf(NAMES[code]) !== -1) codes.push(code);
+    });
+    return codes;
+  }
+
+  function fmtDate(d){
+    if(!d) return "";
+    var parts = d.split("-");
+    if(parts.length !== 3) return d;
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
+  }
+
+  function rowText(e){
+    return [e.host, e.occasion, e.amount, attendeesToText(e.attendees), e.date].join("\t");
+  }
+
+  function sortKey(e){
+    if(!e.date) return "0000-00-00";
+    var p = e.date.split("/");
+    if(p.length !== 3) return "0000-00-00";
+    return p[2] + "-" + p[1] + "-" + p[0];
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement("div");
+    d.textContent = s || "";
+    return d.innerHTML;
+  }
+
+  function saveLocalCache(){
+    try{ localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(entries)); }catch(e){}
+  }
+
+  function loadLocalCache(){
+    try{
+      var raw = localStorage.getItem(LOCAL_CACHE_KEY);
+      if(raw){ entries = JSON.parse(raw); return true; }
+    }catch(e){}
+    return false;
+  }
+
+  function render(){
+    var sorted = entries.slice().sort(function(a,b){
+      return sortKey(b).localeCompare(sortKey(a));
+    });
+
+    listEl.innerHTML = "";
+    var total = 0;
+    var hosts = {};
+    var occs = {};
+
+    sorted.forEach(function(e){
+      total += Number(e.amount) || 0;
+      hosts[e.host] = true;
+      occs[e.occasion] = true;
+
+      var idx = entries.indexOf(e);
+      var status = e.sync || "synced";
+
+      var statusDot;
+      if(status === "pending") statusDot = "<span title='جاري الإرسال' style='width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;'></span>";
+      else if(status === "failed") statusDot = "<span title='لم يصل للجدول' style='width:7px;height:7px;border-radius:50%;background:var(--danger);flex-shrink:0;'></span>";
+      else statusDot = "<span title='وصل للجدول' style='width:7px;height:7px;border-radius:50%;background:var(--sage);flex-shrink:0;'></span>";
+
+      var actionBtn = status === "failed"
+        ? "<button class='nq-retry' data-idx='" + idx + "' style='background:none;border:1px solid var(--danger);color:var(--danger);font-size:11px;border-radius:6px;padding:4px 9px;cursor:pointer;flex-shrink:0;'>إعادة المحاولة</button>"
+        : "";
+
+      var deleteBtn = "<button class='nq-delete' data-idx='" + idx + "' aria-label='حذف' style='background:none;border:none;color:var(--danger);cursor:pointer;flex-shrink:0;padding:6px;'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18'/><path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/><path d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/><line x1='10' y1='11' x2='10' y2='17'/><line x1='14' y1='11' x2='14' y2='17'/></svg></button>";
+
+      var row = document.createElement("div");
+      row.style.cssText = "background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;";
+      row.innerHTML =
+        "<div style='width:44px;height:44px;border-radius:50%;background:var(--sage-bg);color:var(--sage);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;'>" + (e.amount || 0) + "</div>" +
+        "<div style='flex:1;min-width:0;'>" +
+          "<p style='margin:0;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escapeHtml(e.host) + "</p>" +
+          "<p style='margin:2px 0 0;font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escapeHtml(e.occasion) + (e.date ? " · " + e.date : "") + " · " + escapeHtml(attendeesToText(e.attendees)) + "</p>" +
+        "</div>" +
+        statusDot + actionBtn + deleteBtn;
+
+      listEl.appendChild(row);
+    });
+
+    totalEl.textContent = total.toLocaleString();
+    countEl.textContent = sorted.length ? "(" + sorted.length + ")" : "";
+    emptyEl.style.display = sorted.length ? "none" : "block";
+
+    hostListEl.innerHTML = Object.keys(hosts).map(function(h){ return "<option value='" + escapeHtml(h) + "'>"; }).join("");
+    occListEl.innerHTML = Object.keys(occs).map(function(o){ return "<option value='" + escapeHtml(o) + "'>"; }).join("");
+
+    document.querySelectorAll(".nq-retry").forEach(function(btn){
+      btn.addEventListener("click", function(){ pushToSheet(entries[Number(btn.getAttribute("data-idx"))]); });
+    });
+
+    document.querySelectorAll(".nq-delete").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = Number(btn.getAttribute("data-idx"));
+        var e = entries[idx];
+        if(confirm("حذف \"" + e.host + " - " + e.occasion + "\" من الدفتر؟")){
+          entries.splice(idx, 1);
+          render();
+          saveLocalCache();
+          deleteFromSheet(e);
+        }
+      });
+    });
+
+    saveLocalCache();
+  }
+
+  async function loadFromSheet(){
+    try{
+      var res = await fetch(SCRIPT_URL, {method: "GET"});
+      var rows = await res.json();
+      entries = rows.map(function(r){
+        return {
+          host: r.host || "",
+          occasion: r.occasion || "",
+          amount: Number(r.amount) || 0,
+          attendees: textToAttendees(r.attendees),
+          date: r.date || "",
+          sync: "synced"
+        };
+      });
+      statusBanner.style.display = "none";
+      render();
+    }catch(e){
+      statusBanner.innerHTML = "تعذّر تحميل الجدول. تظهر آخر نسخة محفوظة على هذا الجهاز. <a href='#' id='nq-open-sheet-2' style='color:var(--wine-dark);font-weight:600;'>فتح الجدول ↗</a>";
+      var el = document.getElementById("nq-open-sheet-2");
+      if(el) el.addEventListener("click", function(ev){ ev.preventDefault(); window.open(SHEET_URL, "_blank"); });
+      render();
+    }
+  }
+
+  async function pushToSheet(entry){
+    entry.sync = "pending";
+    render();
+    try{
+      var response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify({
+          host: entry.host,
+          occasion: entry.occasion,
+          amount: entry.amount,
+          attendees: attendeesToText(entry.attendees),
+          date: entry.date
+        })
+      });
+      var data = await response.json();
+      entry.sync = data && data.success ? "synced" : "failed";
+    }catch(e){
+      entry.sync = "failed";
+    }
+    render();
+  }
+
+  async function deleteFromSheet(entry){
+    try{
+      var response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify({
+          action: "delete",
+          host: entry.host,
+          occasion: entry.occasion,
+          amount: entry.amount,
+          date: entry.date
+        })
+      });
+      var data = await response.json();
+      if(!data || !data.success){
+        alert("تم الحذف من هذا الجهاز، لكن لم يتم إيجاد الصف في الجدول لحذفه هناك.");
+      }
+    }catch(e){
+      alert("تم الحذف من هذا الجهاز، لكن تعذّر الاتصال بالجدول. احذفه يدويًا إذا لزم الأمر.");
+    }
+  }
+
+  document.getElementById("nq-refresh-btn").addEventListener("click", loadFromSheet);
+
+  document.getElementById("nq-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    errorEl.style.display = "none";
+
+    var host = document.getElementById("nq-host").value.trim();
+    var occasion = document.getElementById("nq-occasion").value.trim();
+    var amount = document.getElementById("nq-amount").value;
+    var dateRaw = document.getElementById("nq-date").value;
+
+    if(!host || !occasion || !amount || !dateRaw){
+      errorEl.textContent = "الرجاء تعبئة جميع الحقول: صاحب المناسبة، المناسبة، المبلغ، والتاريخ.";
+      errorEl.style.display = "block";
+      return;
+    }
+
+    var codes = [];
+    if(document.getElementById("nq-att-mahmoud").checked) codes.push("mahmoud");
+    if(document.getElementById("nq-att-rana").checked) codes.push("rana");
+    if(document.getElementById("nq-att-lara").checked) codes.push("lara");
+
+    if(codes.length === 0){
+      errorEl.textContent = "الرجاء اختيار حضور واحد على الأقل.";
+      errorEl.style.display = "block";
+      return;
+    }
+
+    var entry = {
+      host: host,
+      occasion: occasion,
+      amount: Number(amount),
+      attendees: codes,
+      date: fmtDate(dateRaw),
+      sync: "pending"
+    };
+
+    entries.unshift(entry);
+    render();
+    pushToSheet(entry);
+
+    document.getElementById("nq-form").reset();
+    document.getElementById("nq-att-mahmoud").checked = true;
+    document.getElementById("nq-att-rana").checked = true;
+  });
+
+  loadLocalCache();
+  render();
+  loadFromSheet();
+})();
+</script>
+</body>
+</html>
