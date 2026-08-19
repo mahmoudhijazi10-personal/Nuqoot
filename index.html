@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -77,7 +78,10 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
   <p id="nq-save-error" style="display:none;font-size:12.5px;color:var(--danger);background:#F5E1DD;border-radius:8px;padding:8px 12px;margin:0 0 1rem;"></p>
 
   <form id="nq-form" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.5rem;">
-    <p style="font-size:14px;font-weight:600;color:var(--wine-dark);margin:0 0 12px;">تسجيل نقوط جديدة</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <p id="nq-form-title" style="font-size:14px;font-weight:600;color:var(--wine-dark);margin:0;">تسجيل نقوط جديدة</p>
+      <button type="button" id="nq-cancel-edit" style="display:none;background:none;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;">إلغاء التعديل</button>
+    </div>
 
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div>
@@ -95,7 +99,7 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
       <div style="display:flex;gap:10px;">
         <div style="flex:1;">
           <label style="font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;">المبلغ</label>
-          <input type="number" id="nq-amount" required placeholder="0" min="0" step="10" style="width:100%;height:42px;border-radius:8px;border:1px solid var(--line);padding:0 10px;background:#fff;color:var(--ink);">
+          <input type="text" inputmode="decimal" id="nq-amount" required placeholder="0" style="width:100%;height:42px;border-radius:8px;border:1px solid var(--line);padding:0 10px;background:#fff;color:var(--ink);">
         </div>
         <div style="flex:1;">
           <label style="font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;">تاريخ المناسبة</label>
@@ -114,7 +118,7 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
 
       <p id="nq-form-error" style="display:none;font-size:13px;color:var(--danger);margin:0;"></p>
 
-      <button type="submit" style="height:44px;border-radius:8px;background:var(--wine);color:var(--gold-light);border:none;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px;">
+      <button type="submit" id="nq-submit-btn" style="height:44px;border-radius:8px;background:var(--wine);color:var(--gold-light);border:none;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px;">
         إضافة إلى الدفتر
       </button>
     </div>
@@ -157,6 +161,18 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
   document.getElementById("nq-open-sheet").addEventListener("click", function(ev){
     ev.preventDefault();
     window.open(SHEET_URL, "_blank");
+  });
+
+  function toWesternDigits(s){
+    var map = {"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9",
+               "۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
+    return String(s || "").replace(/[٠-٩۰-۹]/g, function(d){ return map[d]; });
+  }
+
+  var amountInput = document.getElementById("nq-amount");
+  amountInput.addEventListener("input", function(){
+    var converted = toWesternDigits(this.value).replace(/[^0-9.]/g, "");
+    if(converted !== this.value) this.value = converted;
   });
 
   function attendeesToText(codes){
@@ -239,6 +255,8 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
 
       var deleteBtn = "<button class='nq-delete' data-idx='" + idx + "' aria-label='حذف' style='background:none;border:none;color:var(--danger);cursor:pointer;flex-shrink:0;padding:6px;'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18'/><path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/><path d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/><line x1='10' y1='11' x2='10' y2='17'/><line x1='14' y1='11' x2='14' y2='17'/></svg></button>";
 
+      var editBtn = "<button class='nq-edit' data-idx='" + idx + "' aria-label='تعديل' style='background:none;border:none;color:var(--ink-soft);cursor:pointer;flex-shrink:0;padding:6px;'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/></svg></button>";
+
       var row = document.createElement("div");
       row.style.cssText = "background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;";
       row.innerHTML =
@@ -247,7 +265,7 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
           "<p style='margin:0;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escapeHtml(e.host) + "</p>" +
           "<p style='margin:2px 0 0;font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escapeHtml(e.occasion) + (e.date ? " · " + e.date : "") + " · " + escapeHtml(attendeesToText(e.attendees)) + "</p>" +
         "</div>" +
-        statusDot + actionBtn + deleteBtn;
+        statusDot + actionBtn + editBtn + deleteBtn;
 
       listEl.appendChild(row);
     });
@@ -263,11 +281,19 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
       btn.addEventListener("click", function(){ pushToSheet(entries[Number(btn.getAttribute("data-idx"))]); });
     });
 
+    document.querySelectorAll(".nq-edit").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = Number(btn.getAttribute("data-idx"));
+        startEdit(idx);
+      });
+    });
+
     document.querySelectorAll(".nq-delete").forEach(function(btn){
       btn.addEventListener("click", function(){
         var idx = Number(btn.getAttribute("data-idx"));
         var e = entries[idx];
         if(confirm("حذف \"" + e.host + " - " + e.occasion + "\" من الدفتر؟")){
+          if(e === editingEntry) cancelEdit();
           entries.splice(idx, 1);
           render();
           saveLocalCache();
@@ -301,6 +327,68 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
       if(el) el.addEventListener("click", function(ev){ ev.preventDefault(); window.open(SHEET_URL, "_blank"); });
       render();
     }
+  }
+
+  var editingEntry = null;
+  var formTitleEl = document.getElementById("nq-form-title");
+  var submitBtnEl = document.getElementById("nq-submit-btn");
+  var cancelEditBtn = document.getElementById("nq-cancel-edit");
+
+  function startEdit(idx){
+    editingEntry = entries[idx];
+    if(!editingEntry) return;
+
+    document.getElementById("nq-host").value = editingEntry.host;
+    document.getElementById("nq-occasion").value = editingEntry.occasion;
+    document.getElementById("nq-amount").value = editingEntry.amount;
+    document.getElementById("nq-att-mahmoud").checked = editingEntry.attendees.indexOf("mahmoud") !== -1;
+    document.getElementById("nq-att-rana").checked = editingEntry.attendees.indexOf("rana") !== -1;
+    document.getElementById("nq-att-lara").checked = editingEntry.attendees.indexOf("lara") !== -1;
+
+    var dp = editingEntry.date ? editingEntry.date.split("/") : null;
+    document.getElementById("nq-date").value = dp && dp.length === 3 ? (dp[2] + "-" + dp[1] + "-" + dp[0]) : "";
+
+    formTitleEl.textContent = "تعديل نقوط";
+    submitBtnEl.textContent = "حفظ التعديلات";
+    cancelEditBtn.style.display = "inline-block";
+    document.getElementById("nq-form").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function cancelEdit(){
+    editingEntry = null;
+    document.getElementById("nq-form").reset();
+    document.getElementById("nq-att-mahmoud").checked = true;
+    document.getElementById("nq-att-rana").checked = true;
+    formTitleEl.textContent = "تسجيل نقوط جديدة";
+    submitBtnEl.textContent = "إضافة إلى الدفتر";
+    cancelEditBtn.style.display = "none";
+  }
+
+  cancelEditBtn.addEventListener("click", cancelEdit);
+
+  async function updateOnSheet(oldEntry, newEntry){
+    newEntry.sync = "pending";
+    render();
+    try{
+      var response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify({
+          action: "update",
+          old: {host: oldEntry.host, occasion: oldEntry.occasion, amount: oldEntry.amount, date: oldEntry.date},
+          host: newEntry.host,
+          occasion: newEntry.occasion,
+          amount: newEntry.amount,
+          attendees: attendeesToText(newEntry.attendees),
+          date: newEntry.date
+        })
+      });
+      var data = await response.json();
+      newEntry.sync = data && data.success ? "synced" : "failed";
+    }catch(e){
+      newEntry.sync = "failed";
+    }
+    render();
   }
 
   async function pushToSheet(entry){
@@ -356,7 +444,7 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
 
     var host = document.getElementById("nq-host").value.trim();
     var occasion = document.getElementById("nq-occasion").value.trim();
-    var amount = document.getElementById("nq-amount").value;
+    var amount = toWesternDigits(document.getElementById("nq-amount").value);
     var dateRaw = document.getElementById("nq-date").value;
 
     if(!host || !occasion || !amount || !dateRaw){
@@ -373,6 +461,19 @@ input{font-size:16px;} /* prevents iOS auto-zoom on focus */
     if(codes.length === 0){
       errorEl.textContent = "الرجاء اختيار حضور واحد على الأقل.";
       errorEl.style.display = "block";
+      return;
+    }
+
+    if(editingEntry){
+      var oldSnapshot = {host: editingEntry.host, occasion: editingEntry.occasion, amount: editingEntry.amount, date: editingEntry.date};
+      editingEntry.host = host;
+      editingEntry.occasion = occasion;
+      editingEntry.amount = Number(amount);
+      editingEntry.attendees = codes;
+      editingEntry.date = fmtDate(dateRaw);
+      render();
+      updateOnSheet(oldSnapshot, editingEntry);
+      cancelEdit();
       return;
     }
 
